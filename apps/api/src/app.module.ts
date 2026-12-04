@@ -6,6 +6,7 @@ import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 import { DocumentModule } from './document/document.module';
 import { PrismaModule } from './prisma/prisma.module';
+import { RagModule } from './rag/rag.module';
 import { QdrantModule } from './rag/vector-store/qdrant.module';
 
 @Module({
@@ -14,6 +15,7 @@ import { QdrantModule } from './rag/vector-store/qdrant.module';
     PrismaModule,
     AuthModule,
     DocumentModule,
+    RagModule,
     QdrantModule,
   ],
   providers: [

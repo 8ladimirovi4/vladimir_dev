@@ -29,7 +29,6 @@ model Document {
   content   String
   section   DocumentSection
   status    DocumentStatus  @default(PUBLISHED)
-  tags      String[]        @default([])
   createdAt DateTime        @default(now())
   updatedAt DateTime        @updatedAt
 

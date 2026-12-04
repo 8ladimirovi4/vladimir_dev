@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
 import { type Prisma } from '@prisma/client';
 import { NotFoundError, ValidationError } from '../common/errors';
 import {
@@ -53,18 +54,18 @@ export class DocumentService {
   }
 
   async create(dto: CreateDocumentDto): Promise<Document> {
-    await this.assertSlugIsFree(dto.slug);
+    const slug = dto.slug ?? randomUUID();
+    await this.assertSlugIsFree(slug);
 
     const row = await this.prisma.document.create({
       data: {
-        slug: dto.slug,
+        slug,
         title: dto.title,
         content: dto.content,
         section: domainDocumentSectionToPrisma(dto.section),
         status: domainDocumentStatusToPrisma(
           dto.status ?? DocumentStatus.PUBLISHED,
         ),
-        tags: dto.tags ?? [],
       },
     });
     return prismaDocumentToDomain(row);
@@ -96,10 +97,6 @@ export class DocumentService {
     if (dto.status !== undefined) {
       data.status = domainDocumentStatusToPrisma(dto.status);
     }
-    if (dto.tags !== undefined) {
-      data.tags = dto.tags;
-    }
-
     // Every updatable field feeds the RAG fingerprint, so any edit invalidates
     // the index state and the document has to be picked up by POST /rag/index again.
     data.ragIndexedContentHash = null;

@@ -19,7 +19,6 @@ export interface Document {
   content: string;
   section: DocumentSection;
   status: DocumentStatus;
-  tags: string[];
   createdAt: number;
   updatedAt: number;
   ragIndexedContentHash: string | null;
