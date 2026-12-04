@@ -1,17 +1,17 @@
 /** @layer widgets / slice ask-ai / segment ui — server shell */
 
-import type { Dictionary } from '@/shared/i18n';
+import type { Dictionary, Locale } from '@/shared/i18n';
+import { AskForm } from '@/features/ask-ai';
 import { SectionGlow } from '@/shared/ui';
 
-import { AskInput } from './ask-input';
 import { AskLiveBadge } from './ask-live-badge';
-import { AskSuggestions } from './ask-suggestions';
 
 type AskAiProps = {
   content: Dictionary['ask'];
+  locale: Locale;
 };
 
-export function AskAi({ content }: AskAiProps) {
+export function AskAi({ content, locale }: AskAiProps) {
   return (
     <section
       data-widget="ask-ai"
@@ -33,15 +33,7 @@ export function AskAi({ content }: AskAiProps) {
         </p>
 
         <div className="mb-3">
-          <AskInput
-            label={content.title}
-            placeholder={content.placeholder}
-            sendLabel={content.sendLabel}
-          />
-        </div>
-
-        <div className="mb-8">
-          <AskSuggestions chips={content.chips} />
+          <AskForm locale={locale} content={content} />
         </div>
 
         <p className="text-xs text-muted-foreground/60 leading-relaxed">

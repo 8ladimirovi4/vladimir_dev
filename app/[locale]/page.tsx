@@ -24,7 +24,7 @@ export default async function Page({
       <Projects content={dictionary.projects} />
       <Work content={dictionary.work} />
       <Philosophy content={dictionary.philosophy} />
-      <AskAi content={dictionary.ask} />
+      <AskAi content={dictionary.ask} locale={locale} />
     </main>
   );
 }

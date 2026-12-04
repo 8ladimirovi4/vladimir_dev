@@ -143,6 +143,12 @@ const ru = {
     subtitle: '',
     placeholder: 'Спросите о стеке, проектах или опыте...',
     sendLabel: 'Отправить вопрос',
+    loading: 'Отправка вопроса',
+    rateLimited: 'Слишком много запросов.',
+    retryIn: 'Повторите через {seconds} сек.',
+    error: 'Не удалось получить ответ. Попробуйте ещё раз.',
+    tooLong: 'Вопрос должен содержать не более 500 символов.',
+    suggestionsLabel: 'Примеры вопросов',
     chips: [
       { id: 'rag', label: 'RAG в продакшне?' },
       { id: 'websocket', label: 'WebSocket + React проекты' },

@@ -143,6 +143,12 @@ const en = {
     subtitle: '',
     placeholder: 'Ask about my stack, projects, or experience...',
     sendLabel: 'Send question',
+    loading: 'Sending question',
+    rateLimited: 'Too many requests.',
+    retryIn: 'Try again in {seconds} sec.',
+    error: 'Could not get an answer. Please try again.',
+    tooLong: 'Your question must be no more than 500 characters.',
+    suggestionsLabel: 'Suggested questions',
     chips: [
       { id: 'rag', label: 'RAG production experience?' },
       { id: 'websocket', label: 'WebSocket + React projects' },
