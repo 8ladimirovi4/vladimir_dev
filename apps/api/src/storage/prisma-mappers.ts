@@ -81,7 +81,6 @@ export function prismaDocumentToDomain(row: PrismaDocument): Document {
     content: row.content,
     section: prismaDocumentSectionToDomain(row.section),
     status: prismaDocumentStatusToDomain(row.status),
-    tags: row.tags,
     createdAt: row.createdAt.getTime(),
     updatedAt: row.updatedAt.getTime(),
     ragIndexedContentHash: row.ragIndexedContentHash,

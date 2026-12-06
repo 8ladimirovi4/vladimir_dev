@@ -62,7 +62,9 @@ export async function askUpstream(
 ): Promise<AskUpstreamResult> {
   let target: URL;
   try {
-    const base = new URL(process.env.API_INTERNAL_URL ?? 'http://127.0.0.1:3001');
+    const base = new URL(
+      process.env.API_INTERNAL_URL ?? 'http://127.0.0.1:3001'
+    );
     if (
       (base.protocol !== 'http:' && base.protocol !== 'https:') ||
       base.username ||
@@ -74,7 +76,6 @@ export async function askUpstream(
       return { kind: 'misconfigured' };
     }
     target = new URL(UPSTREAM_ASK_PATH, base);
-    console.log('=========>target', target)
   } catch {
     return { kind: 'misconfigured' };
   }
