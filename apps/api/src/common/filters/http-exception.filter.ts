@@ -8,6 +8,12 @@ import {
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import {
+  GeminiGenerationError,
+  GeminiRateLimitError,
+  GeminiUnavailableError,
+} from '../../ai/gemini.errors';
+import { QdrantUnavailableError } from '../../rag/vector-store/qdrant.service';
+import {
   ForbiddenError,
   NotFoundError,
   UnauthorizedError,
@@ -27,6 +33,10 @@ export class HttpExceptionFilter implements ExceptionFilter {
 
     const { status, message, error } = this.getResponsePayload(exception);
 
+    if (exception instanceof GeminiRateLimitError) {
+      response.setHeader('Retry-After', String(exception.retryAfterSeconds));
+    }
+
     response.status(status).json({
       statusCode: status,
       message,
@@ -41,6 +51,33 @@ export class HttpExceptionFilter implements ExceptionFilter {
     message: string;
     error: string;
   } {
+    if (exception instanceof GeminiRateLimitError) {
+      return {
+        status: HttpStatus.TOO_MANY_REQUESTS,
+        message: 'AI request limit reached',
+        error: 'Too Many Requests',
+      };
+    }
+
+    if (
+      exception instanceof GeminiUnavailableError ||
+      exception instanceof GeminiGenerationError
+    ) {
+      return {
+        status: HttpStatus.SERVICE_UNAVAILABLE,
+        message: 'AI service is unavailable',
+        error: 'Service Unavailable',
+      };
+    }
+
+    if (exception instanceof QdrantUnavailableError) {
+      return {
+        status: HttpStatus.SERVICE_UNAVAILABLE,
+        message: 'Vector database is unavailable',
+        error: 'Service Unavailable',
+      };
+    }
+
     if (
       exception instanceof NotFoundError ||
       exception instanceof ValidationError ||

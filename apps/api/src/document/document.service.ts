@@ -7,6 +7,7 @@ import {
   type PaginatedList,
 } from '../common/pagination/apply-pagination.util';
 import { PrismaService } from '../prisma/prisma.service';
+import { RagIndexService } from '../rag/rag-index.service';
 import { DocumentStatus, type Document } from '../storage/domain.types';
 import {
   domainDocumentSectionToPrisma,
@@ -19,7 +20,10 @@ import type { UpdateDocumentDto } from './dto/update-document.dto';
 
 @Injectable()
 export class DocumentService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly ragIndexer: RagIndexService,
+  ) {}
 
   async findAll(
     query: FindDocumentsQueryDto,
@@ -112,6 +116,7 @@ export class DocumentService {
       throw new NotFoundError('Document not found');
     }
     await this.prisma.document.delete({ where: { id } });
+    await this.ragIndexer.unindex(id);
   }
 
   private async assertSlugIsFree(slug: string): Promise<void> {
