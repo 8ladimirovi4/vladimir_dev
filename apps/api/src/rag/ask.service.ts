@@ -78,20 +78,37 @@ export class AskService {
         signal,
         async (conversation) => {
           const snapshot = await this.retrieval.loadPublishedSnapshot(signal);
-          const history =
+          let history =
             conversation?.revision === snapshot.revision
               ? conversation.messages.slice()
               : [];
-          const key = this.cache.key({
+          const cacheInput = {
             corpus: snapshot.revision,
             question: dto.question,
             locale,
             history,
             generationModel: this.gemini.generationModelName,
             promptVersion: ASK_PROMPT_VERSION,
-          });
+          };
+          const key = this.cache.key(cacheInput);
 
-          const cached = this.cache.get(key);
+          let cached = this.cache.get(key);
+          const previousQuestion = history[history.length - 2];
+          const previousAnswer = history[history.length - 1];
+          if (
+            !cached &&
+            previousQuestion?.role === 'user' &&
+            previousQuestion.text === dto.question &&
+            previousAnswer?.role === 'model'
+          ) {
+            const previousKey = this.cache.key({
+              ...cacheInput,
+              history: history.slice(0, -2),
+            });
+            cached = this.cache.get(previousKey);
+            if (cached?.answer !== previousAnswer.text) cached = undefined;
+            if (cached) history = history.slice(0, -2);
+          }
           let result = cached;
           let candidates: RagCandidate[] = [];
           if (!result) {
