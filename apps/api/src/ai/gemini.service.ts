@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import {
   GeminiGenerationError,
@@ -14,14 +14,20 @@ const EMBEDDING_BATCH_SIZE = 100;
 
 type GeminiMethod = 'batchEmbedContents' | 'embedContent' | 'generateContent';
 
+export type GeminiGenerateRequest = {
+  systemInstruction?: { parts: Array<{ text: string }> };
+  contents: Array<{ role: 'user' | 'model'; parts: Array<{ text: string }> }>;
+  generationConfig?: { maxOutputTokens?: number };
+};
+
 @Injectable()
 export class GeminiService {
+  private readonly logger = new Logger(GeminiService.name);
   private readonly apiKey: string;
   private readonly baseUrl: string;
   private readonly embeddingModel: string;
   private readonly generationModel: string;
   private readonly vectorSize: number;
-  private readonly httpTimeoutMs: number;
   private readonly limitRpm: number;
   private readonly timestamps: number[] = [];
 
@@ -41,11 +47,6 @@ export class GeminiService {
       3072,
       'RAG_EMBEDDING_VECTOR_SIZE',
     );
-    this.httpTimeoutMs = this.getPositiveInteger(
-      config.get<string>('GEMINI_HTTP_TIMEOUT_MS'),
-      120_000,
-      'GEMINI_HTTP_TIMEOUT_MS',
-    );
     this.limitRpm = this.getPositiveInteger(
       config.get<string>('AI_RATE_LIMIT_RPM'),
       20,
@@ -53,10 +54,14 @@ export class GeminiService {
     );
   }
 
+  get generationModelName(): string {
+    return this.generationModel;
+  }
+
   async embedDocuments(
     title: string,
     chunks: string[],
-    signal?: AbortSignal,
+    signal: AbortSignal,
   ): Promise<number[][]> {
     this.assertSupportedEmbeddingModel();
     if (chunks.length === 0) return [];
@@ -97,7 +102,7 @@ export class GeminiService {
 
   async embedQuestion(
     question: string,
-    signal?: AbortSignal,
+    signal: AbortSignal,
   ): Promise<number[]> {
     this.assertSupportedEmbeddingModel();
     const response = await this.callGemini<{ embedding?: unknown }>(
@@ -114,27 +119,48 @@ export class GeminiService {
     return this.readVector(response.embedding, 'values');
   }
 
-  async generateContent(prompt: string, signal?: AbortSignal): Promise<string> {
+  async generateContent(
+    prompt: string | GeminiGenerateRequest,
+    signal: AbortSignal,
+  ): Promise<string> {
     const response = await this.callGemini<{
       candidates?: Array<{
-        content?: { parts?: Array<{ text?: unknown }> };
+        content?: { parts?: Array<{ text?: unknown; thought?: boolean }> };
         finishReason?: string;
       }>;
+      promptFeedback?: { blockReason?: string };
     }>(
       this.generationModel,
       'generateContent',
-      { contents: [{ parts: [{ text: prompt }] }] },
+      typeof prompt === 'string'
+        ? { contents: [{ parts: [{ text: prompt }] }] }
+        : prompt,
       signal,
     );
 
     const candidate = response.candidates?.[0];
     const finishReason = candidate?.finishReason;
     const text = candidate?.content?.parts
-      ?.map((part) => (typeof part.text === 'string' ? part.text : ''))
+      ?.filter((part) => part.thought !== true)
+      .map((part) => (typeof part.text === 'string' ? part.text : ''))
       .join('')
       .trim();
 
     if (!text || (finishReason && finishReason !== 'STOP')) {
+      const { blockReason } = response.promptFeedback ?? {};
+      this.logger.warn(
+        JSON.stringify({
+          event: 'gemini_generation_unusable',
+          model: this.generationModel,
+          finishReason: this.readReasonCode(finishReason),
+          blockReason: this.readReasonCode(blockReason),
+          hasAnswerText: Boolean(text),
+          maxOutputTokens:
+            typeof prompt === 'string'
+              ? undefined
+              : prompt.generationConfig?.maxOutputTokens,
+        }),
+      );
       throw new GeminiGenerationError(finishReason);
     }
     return text;
@@ -144,11 +170,11 @@ export class GeminiService {
     model: string,
     method: GeminiMethod,
     body: unknown,
-    operationSignal?: AbortSignal,
+    operationSignal: AbortSignal,
   ): Promise<T> {
     if (!this.apiKey) throw new GeminiUnavailableError();
     for (let attempt = 0; ; attempt += 1) {
-      operationSignal?.throwIfAborted();
+      operationSignal.throwIfAborted();
       const request = new Request(
         new URL(`/v1beta/models/${model}:${method}`, this.baseUrl),
         {
@@ -158,7 +184,7 @@ export class GeminiService {
             'x-goog-api-key': this.apiKey,
           },
           body: JSON.stringify(body),
-          signal: this.getRequestSignal(operationSignal),
+          signal: operationSignal,
         },
       );
 
@@ -167,13 +193,14 @@ export class GeminiService {
       try {
         response = await fetch(request);
       } catch (error) {
-        if (operationSignal?.aborted) throw error;
+        if (operationSignal.aborted) throw error;
         if (attempt < MAX_TRANSIENT_RETRIES) {
           await this.pause(200 * 2 ** attempt, operationSignal);
           continue;
         }
         throw new GeminiUnavailableError();
       }
+      operationSignal.throwIfAborted();
 
       if (!response.ok) {
         const status = response.status;
@@ -189,19 +216,30 @@ export class GeminiService {
           await this.pause(200 * 2 ** attempt, operationSignal);
           continue;
         }
+        this.logger.warn(
+          `Gemini ${method} failed for ${model} with HTTP ${status}`,
+        );
         throw new GeminiUnavailableError(status);
       }
 
       try {
         const payload: unknown = await response.json();
+        operationSignal.throwIfAborted();
         if (payload === null || typeof payload !== 'object') {
           throw new GeminiUnavailableError();
         }
         return payload as T;
       } catch {
+        operationSignal.throwIfAborted();
         throw new GeminiUnavailableError();
       }
     }
+  }
+
+  private readReasonCode(value: unknown): string | undefined {
+    return typeof value === 'string' && /^[A-Z0-9_]{1,64}$/.test(value)
+      ? value
+      : undefined;
   }
 
   private readVector(value: unknown, key: string): number[] {
@@ -247,13 +285,6 @@ export class GeminiService {
       return Math.max(1, Math.ceil((date - Date.now()) / 1000));
     }
     return DEFAULT_RETRY_AFTER_SECONDS;
-  }
-
-  private getRequestSignal(operationSignal?: AbortSignal): AbortSignal {
-    const timeoutSignal = AbortSignal.timeout(this.httpTimeoutMs);
-    return operationSignal
-      ? AbortSignal.any([operationSignal, timeoutSignal])
-      : timeoutSignal;
   }
 
   private pause(milliseconds: number, signal?: AbortSignal): Promise<void> {

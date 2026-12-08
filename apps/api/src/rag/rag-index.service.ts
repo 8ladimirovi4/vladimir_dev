@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  GatewayTimeoutException,
   Inject,
   Injectable,
   Logger,
@@ -7,6 +8,8 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { createHash, randomUUID } from 'node:crypto';
 import { GeminiService } from '../ai/gemini.service';
+import { abortable } from '../common/abortable';
+import { readTimeoutMs } from '../common/config-timeout';
 import { PrismaService } from '../prisma/prisma.service';
 import { DocumentStatus, type Document } from '../storage/domain.types';
 import {
@@ -17,6 +20,7 @@ import {
 import { splitContent } from './chunking.service';
 import {
   fingerprint,
+  getEmbeddingSettings,
   type EmbeddingSettings,
 } from './incremental-index.service';
 import { QdrantHttpError } from './vector-store/qdrant.service';
@@ -28,30 +32,7 @@ import {
 import type { RagIndexDto } from './dto/rag-index.dto';
 
 const DOCUMENT_BATCH_SIZE = 50;
-
-function readPositiveInteger(
-  value: string | undefined,
-  fallback: number,
-): number {
-  if (value === undefined) return fallback;
-  const parsed = Number(value);
-  if (!Number.isInteger(parsed) || parsed < 1) {
-    throw new Error('RAG numeric settings must be positive integers');
-  }
-  return parsed;
-}
-
-function readNonNegativeInteger(
-  value: string | undefined,
-  fallback: number,
-): number {
-  if (value === undefined) return fallback;
-  const parsed = Number(value);
-  if (!Number.isInteger(parsed) || parsed < 0) {
-    throw new Error('RAG numeric settings must be non-negative integers');
-  }
-  return parsed;
-}
+const DEFAULT_RAG_INDEX_TIMEOUT_MS = 120_000;
 
 export function stableChunkPointUuid(
   documentId: string,
@@ -82,6 +63,7 @@ export class RagIndexService {
   private readonly logger = new Logger(RagIndexService.name);
   private readonly settings: EmbeddingSettings;
   private readonly collection: string;
+  private readonly timeoutMs: number;
   private queue: Promise<void> = Promise.resolve();
 
   constructor(
@@ -90,32 +72,13 @@ export class RagIndexService {
     @Inject(VECTOR_STORE) private readonly vectors: VectorStore,
     config: ConfigService,
   ) {
-    const chunkSize = readPositiveInteger(
-      config.get<string>('RAG_CHUNK_SIZE'),
-      800,
+    this.settings = getEmbeddingSettings(config);
+    this.collection = this.settings.collection;
+    this.timeoutMs = readTimeoutMs(
+      config.get<string>('RAG_INDEX_TIMEOUT_MS'),
+      DEFAULT_RAG_INDEX_TIMEOUT_MS,
+      'RAG_INDEX_TIMEOUT_MS',
     );
-    const overlap = readNonNegativeInteger(
-      config.get<string>('RAG_CHUNK_OVERLAP'),
-      200,
-    );
-    if (overlap >= chunkSize) {
-      throw new Error('RAG_CHUNK_OVERLAP must be smaller than RAG_CHUNK_SIZE');
-    }
-    this.settings = {
-      model:
-        config.get<string>('GEMINI_EMBEDDING_MODEL') || 'gemini-embedding-2',
-      collection:
-        config.get<string>('RAG_VECTOR_COLLECTION') || 'portfolio_documents',
-      vectorSize: readPositiveInteger(
-        config.get<string>('RAG_EMBEDDING_VECTOR_SIZE'),
-        3072,
-      ),
-      chunkSize,
-      overlap,
-      formatVersion: 'title-text-v1',
-    };
-    this.collection =
-      config.get<string>('RAG_VECTOR_COLLECTION') || 'portfolio_documents';
   }
 
   index(dto: RagIndexDto): Promise<{
@@ -124,7 +87,13 @@ export class RagIndexService {
     skipped: number;
     collection: string;
   }> {
-    return this.enqueue(() => this.indexQueued(dto));
+    const signal = AbortSignal.timeout(this.timeoutMs);
+    const operation = this.enqueue(() => this.indexQueued(dto, signal));
+    return abortable(operation, signal).catch((error: unknown) => {
+      if (signal.aborted)
+        throw new GatewayTimeoutException('RAG indexing request timed out');
+      throw error;
+    });
   }
 
   unindex(documentId: string): Promise<void> {
@@ -142,13 +111,14 @@ export class RagIndexService {
     });
   }
 
-  private async indexQueued(dto: RagIndexDto) {
+  private async indexQueued(dto: RagIndexDto, signal: AbortSignal) {
+    signal.throwIfAborted();
     const operationId = randomUUID();
     const startedAt = Date.now();
-    const signal = new AbortController().signal;
     await this.vectors.ensureCollection(this.settings.vectorSize, signal, () =>
-      this.invalidateAllIndexedDocuments(),
+      this.invalidateAllIndexedDocuments(signal),
     );
+    signal.throwIfAborted();
 
     let indexedDocuments = 0;
     let indexedChunks = 0;
@@ -178,6 +148,7 @@ export class RagIndexService {
         orderBy: { id: 'asc' },
         take: DOCUMENT_BATCH_SIZE,
       });
+      signal.throwIfAborted();
       if (rows.length === 0) break;
       for (const row of rows) {
         const result = await this.indexOne(
@@ -213,6 +184,7 @@ export class RagIndexService {
   }
 
   private async indexOne(doc: Document, force: boolean, signal: AbortSignal) {
+    signal.throwIfAborted();
     const indexHash = fingerprint(doc, this.settings);
     if (!force && doc.ragIndexedContentHash === indexHash)
       return { skipped: true };
@@ -226,6 +198,7 @@ export class RagIndexService {
       throw new BadRequestException('Document content is empty');
 
     const vectors = await this.gemini.embedDocuments(doc.title, chunks, signal);
+    signal.throwIfAborted();
     if (
       vectors.length !== chunks.length ||
       vectors.some(
@@ -254,6 +227,7 @@ export class RagIndexService {
         updatedAt: new Date(doc.updatedAt),
       },
     });
+    signal.throwIfAborted();
     if (invalidated.count !== 1) return { skipped: true };
 
     const points: RagPoint[] = chunks.map((chunkText, chunkIndex) => ({
@@ -270,8 +244,13 @@ export class RagIndexService {
         indexHash,
       },
     }));
-    await this.vectors.upsertPoints(points, signal);
-    await this.vectors.deleteTrailingPoints(doc.id, points.length, signal);
+    signal.throwIfAborted();
+    // Let started Qdrant writes finish before the queue advances.
+    // Keep the indexed hash invalid until both writes are confirmed.
+    await this.vectors.upsertPoints(points);
+    signal.throwIfAborted();
+    await this.vectors.deleteTrailingPoints(doc.id, points.length);
+    signal.throwIfAborted();
 
     const confirmed = await this.prisma.document.updateMany({
       where: snapshotWhere,
@@ -281,16 +260,21 @@ export class RagIndexService {
         updatedAt: new Date(doc.updatedAt),
       },
     });
+    signal.throwIfAborted();
     return confirmed.count === 1
       ? { skipped: false, indexedChunks: points.length }
       : { skipped: true };
   }
 
-  private async invalidateAllIndexedDocuments(): Promise<void> {
+  private async invalidateAllIndexedDocuments(
+    signal: AbortSignal,
+  ): Promise<void> {
+    signal.throwIfAborted();
     const rows = await this.prisma.document.findMany({
       where: { ragIndexedContentHash: { not: null } },
       select: { id: true, updatedAt: true },
     });
+    signal.throwIfAborted();
     for (const row of rows) {
       await this.prisma.document.updateMany({
         where: {
@@ -304,6 +288,7 @@ export class RagIndexService {
           updatedAt: row.updatedAt,
         },
       });
+      signal.throwIfAborted();
     }
   }
 

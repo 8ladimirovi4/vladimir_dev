@@ -116,12 +116,10 @@ export class QdrantVectorStore implements VectorStore {
       if (!(error instanceof QdrantHttpError) || error.status !== 404)
         throw error;
       await beforeCreate?.();
-      const body = await this.http.request(
-        'PUT',
-        collectionPath,
-        { vectors: { size: vectorSize, distance: 'Cosine' } },
-        signal,
-      );
+      signal?.throwIfAborted();
+      const body = await this.http.request('PUT', collectionPath, {
+        vectors: { size: vectorSize, distance: 'Cosine' },
+      });
       if (!isRecord(body) || body.result !== true) {
         throw new Error('Qdrant did not confirm collection creation');
       }
@@ -180,7 +178,16 @@ export class QdrantVectorStore implements VectorStore {
     vector: number[],
     limit: number,
     signal?: AbortSignal,
+    indexedVersions?: ReadonlyMap<string, string>,
   ): Promise<RagSearchHit[]> {
+    const versionFilters = indexedVersions
+      ? [...indexedVersions].map(([documentId, indexHash]) => ({
+          must: [
+            { key: 'documentId', match: { value: documentId } },
+            { key: 'indexHash', match: { value: indexHash } },
+          ],
+        }))
+      : undefined;
     const body = await this.http.request(
       'POST',
       `${this.pointsPath}/query`,
@@ -189,7 +196,10 @@ export class QdrantVectorStore implements VectorStore {
         limit,
         with_payload: true,
         with_vector: false,
-        filter: { must: [{ key: 'status', match: { value: 'published' } }] },
+        filter: {
+          must: [{ key: 'status', match: { value: 'published' } }],
+          ...(versionFilters ? { should: versionFilters } : {}),
+        },
       },
       signal,
     );

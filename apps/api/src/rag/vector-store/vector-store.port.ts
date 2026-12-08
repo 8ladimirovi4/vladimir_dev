@@ -43,5 +43,6 @@ export interface VectorStore {
     vector: number[],
     limit: number,
     signal?: AbortSignal,
+    indexedVersions?: ReadonlyMap<string, string>,
   ): Promise<RagSearchHit[]>;
 }
