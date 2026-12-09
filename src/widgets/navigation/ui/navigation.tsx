@@ -26,8 +26,8 @@ export function Navigation({ locale, dictionary }: NavigationProps) {
     { href: '#work', label: nav.work },
     { href: '#stack', label: nav.stack },
     { href: '#projects', label: nav.projects },
-    { href: '#engineering', label: nav.engineering },
     { href: '#ask', label: nav.ask, accent: true },
+    { href: '#engineering', label: nav.engineering },
     { href: '#contact', label: nav.contact },
   ] as const;
 

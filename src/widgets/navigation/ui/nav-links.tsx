@@ -31,14 +31,14 @@ export function NavLinks({ labels }: NavLinksProps) {
       <a href="#projects" className={linkClassName}>
         {labels.projects}
       </a>
-      <a href="#engineering" className={linkClassName}>
-        {labels.engineering}
-      </a>
       <a href="#ask" className={`${linkClassName} flex items-center gap-1`}>
         <span aria-hidden className="text-violet-500">
           ✦
         </span>
         {labels.ask}
+      </a>
+      <a href="#engineering" className={linkClassName}>
+        {labels.engineering}
       </a>
     </nav>
   );

@@ -46,6 +46,14 @@ export class ConversationService {
   private readonly maxConversations: number;
   private readonly ttlMs: number;
 
+  get ttlSeconds(): number {
+    return this.ttlMs / 1000;
+  }
+
+  get maxHistoryMessages(): number {
+    return this.maxMessages;
+  }
+
   constructor(config: ConfigService) {
     this.maxMessages = this.readPositiveInteger(
       config.get<string>('RAG_CONVERSATION_MAX_MESSAGES'),
@@ -72,7 +80,7 @@ export class ConversationService {
     id: string,
     signal: AbortSignal,
     work: TurnHandler,
-  ): Promise<Omit<TurnResult, 'question'>> {
+  ): Promise<Omit<TurnResult, 'question'> & { historyTruncated: boolean }> {
     this.removeExpired(Date.now());
     let state = this.conversations.get(id);
     if (!state) {
@@ -122,7 +130,10 @@ export class ConversationService {
         ];
         queuedState.messages = nextMessages.slice(-this.maxMessages);
         queuedState.lastUsedAt = Date.now();
-        return response;
+        return {
+          ...response,
+          historyTruncated: nextMessages.length > this.maxMessages,
+        };
       })
       .finally(() => {
         queuedState.queued -= 1;

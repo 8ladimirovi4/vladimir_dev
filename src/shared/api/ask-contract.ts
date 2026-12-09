@@ -8,6 +8,9 @@ export type AskResponse = {
   text: string;
   citations: Citation[];
   conversationId: string;
+  conversationTtlSeconds: number;
+  conversationMaxMessages: number;
+  historyTruncated: boolean;
 };
 
 export type AskErrorCode = keyof typeof ASK_ERROR_STATUS;

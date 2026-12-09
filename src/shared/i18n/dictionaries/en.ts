@@ -7,7 +7,7 @@ const en = {
     stack: 'Stack',
     projects: 'Projects',
     engineering: 'Engineering',
-    ask: 'Ask the AI',
+    ask: 'AI assistant',
     contact: 'Contact',
     openMenu: 'Open menu',
     closeMenu: 'Close menu',
@@ -140,10 +140,27 @@ const en = {
   ask: {
     title: 'Ask about my experience',
     badge: 'Live demo',
-    subtitle: '',
+    subtitle: 'Ask anything about my work, projects, or technical experience.',
+    chatTitle: 'Portfolio assistant',
+    onlineLabel: 'Ready to answer',
+    historyLabel: 'Conversation history',
+    emptyTitle: 'What would you like to know?',
+    emptyDescription:
+      'Choose a suggestion or write a question about my experience.',
+    keyboardHint: 'Press Ctrl + Enter to send · Enter for a new line',
+    openChatLabel: 'Open portfolio chat',
     placeholder: 'Ask about my stack, projects, or experience...',
     sendLabel: 'Send question',
-    loading: 'Sending question',
+    loading: 'Thinking',
+    newChatLabel: 'New chat',
+    deleteChatLabel: 'Delete chat',
+    clearChatsLabel: 'Delete all chats',
+    chatLimitHint: 'Delete a chat to start a new one.',
+    historyLimitReached:
+      'The conversation history limit ({messages} messages) has been reached. Start a new chat to continue.',
+    emptyChatLabel: 'New conversation',
+    chatListLabel: 'Saved chats',
+    discuss: 'Want to discuss? → Contact',
     rateLimited: 'Too many requests.',
     retryIn: 'Try again in {seconds} sec.',
     error: 'Could not get an answer. Please try again.',
@@ -159,7 +176,8 @@ const en = {
       {
         id: 'lead',
         label: 'How I led my frontend team',
-        question: 'How did you lead your frontend team?',
+        question:
+          'How did you lead the SCADA frontend team at NTC Mechatronica?',
       },
       {
         id: 'impact',

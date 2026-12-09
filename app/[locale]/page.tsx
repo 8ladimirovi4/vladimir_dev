@@ -23,8 +23,13 @@ export default async function Page({
       <TechnicalExpertise content={dictionary.expertise} />
       <Projects content={dictionary.projects} />
       <Work content={dictionary.work} />
+      <AskAi
+        content={dictionary.ask}
+        contactContent={dictionary.contactModal}
+        social={dictionary.footer.social}
+        locale={locale}
+      />
       <Philosophy content={dictionary.philosophy} />
-      <AskAi content={dictionary.ask} locale={locale} />
     </main>
   );
 }

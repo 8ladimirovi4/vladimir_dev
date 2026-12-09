@@ -37,6 +37,14 @@ function isRagAskResponse(value: unknown): value is RagAskResponse {
     isRecord(value) &&
     typeof value.answer === 'string' &&
     isConversationId(value.conversationId) &&
+    typeof value.conversationTtlSeconds === 'number' &&
+    Number.isSafeInteger(value.conversationTtlSeconds) &&
+    value.conversationTtlSeconds > 0 &&
+    typeof value.conversationMaxMessages === 'number' &&
+    Number.isSafeInteger(value.conversationMaxMessages) &&
+    value.conversationMaxMessages > 0 &&
+    value.conversationMaxMessages % 2 === 0 &&
+    typeof value.historyTruncated === 'boolean' &&
     Array.isArray(value.sources) &&
     value.sources.every(isRagSource)
   );

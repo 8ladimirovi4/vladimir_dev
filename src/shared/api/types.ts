@@ -19,6 +19,9 @@ export type RagAskResponse = {
   answer: string;
   sources: RagSource[];
   conversationId: string;
+  conversationTtlSeconds: number;
+  conversationMaxMessages: number;
+  historyTruncated: boolean;
 };
 
 export function isConversationId(value: unknown): value is string {

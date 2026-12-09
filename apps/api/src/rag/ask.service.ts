@@ -160,7 +160,11 @@ export class AskService {
           durationMs: Date.now() - startedAt,
         }),
       );
-      return result;
+      return {
+        ...result,
+        conversationTtlSeconds: this.conversations.ttlSeconds,
+        conversationMaxMessages: this.conversations.maxHistoryMessages,
+      };
     } catch (error) {
       this.logger.warn(
         JSON.stringify({

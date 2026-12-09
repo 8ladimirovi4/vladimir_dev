@@ -39,6 +39,9 @@ export async function POST(request: Request): Promise<Response> {
           text: result.value.answer,
           citations: toCitations(result.value.sources),
           conversationId: result.value.conversationId,
+          conversationTtlSeconds: result.value.conversationTtlSeconds,
+          conversationMaxMessages: result.value.conversationMaxMessages,
+          historyTruncated: result.value.historyTruncated,
         };
         return Response.json(body, { headers: NO_STORE });
       }
