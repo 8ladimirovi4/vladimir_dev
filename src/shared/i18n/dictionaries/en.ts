@@ -155,6 +155,7 @@ const en = {
     newChatLabel: 'New chat',
     deleteChatLabel: 'Delete chat',
     clearChatsLabel: 'Delete all chats',
+    deleteError: 'Could not delete the chat. Please try again.',
     chatLimitHint: 'Delete a chat to start a new one.',
     historyLimitReached:
       'The conversation history limit ({messages} messages) has been reached. Start a new chat to continue.',

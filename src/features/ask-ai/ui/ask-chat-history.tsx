@@ -41,7 +41,8 @@ export function AskChatHistory({
           {state.chats.length > 0 && (
             <button
               type="button"
-              onClick={state.clearChats}
+              onClick={() => void state.clearChats()}
+              disabled={state.isRequesting || state.isDeleting}
               aria-label={content.clearChatsLabel}
               title={content.clearChatsLabel}
               className="flex size-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/50"
@@ -94,8 +95,9 @@ export function AskChatHistory({
               <button
                 type="button"
                 aria-label={`${content.deleteChatLabel}: ${chat.title}`}
-                onClick={() => state.deleteChat(chat.id)}
-                className="mr-1 rounded p-1 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/50"
+                onClick={() => void state.deleteChat(chat.id)}
+                disabled={state.isRequesting || state.isDeleting}
+                className="mr-1 rounded p-1 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/50 disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <X className="size-3" aria-hidden />
               </button>
@@ -106,6 +108,14 @@ export function AskChatHistory({
       {state.limitReached && (
         <p className="mt-1 px-1 text-xs text-muted-foreground" role="status">
           {content.chatLimitHint}
+        </p>
+      )}
+      {state.deleteError && (
+        <p
+          role="alert"
+          className="mt-1 px-1 text-xs text-red-600 dark:text-red-400"
+        >
+          {content.deleteError}
         </p>
       )}
     </aside>

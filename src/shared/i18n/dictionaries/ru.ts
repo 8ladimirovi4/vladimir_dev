@@ -154,6 +154,7 @@ const ru = {
     newChatLabel: 'Новый чат',
     deleteChatLabel: 'Удалить чат',
     clearChatsLabel: 'Удалить все чаты',
+    deleteError: 'Не удалось удалить чат. Повторите попытку.',
     chatLimitHint: 'Удалите чат, чтобы начать новый.',
     historyLimitReached:
       'Достигнут лимит истории ({messages} сообщений). Начните новый чат, чтобы продолжить.',

@@ -7,6 +7,7 @@ import {
   UUID_V4,
 } from '@/shared/const/ai/bff';
 import { askClient } from '../api/ask-client';
+import { deleteConversations } from '../api/delete-conversations';
 
 const STORAGE_KEY = 'portfolio-ask-chats-v1';
 const CHAT_LIMIT = 10;
@@ -137,6 +138,8 @@ export function useAskController(locale: AskRequest['locale']) {
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [hydrated, setHydrated] = useState(false);
   const [hasError, setHasError] = useState(false);
+  const [deleteError, setDeleteError] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [requestId, setRequestId] = useState<string | null>(null);
   const [pendingRequest, setPendingRequest] = useState<{
@@ -144,6 +147,7 @@ export function useAskController(locale: AskRequest['locale']) {
     messageId: number;
   } | null>(null);
   const request = useRef<RequestState | null>(null);
+  const deleting = useRef(false);
   const retryUntil = useRef(0);
   const nextMessageId = useRef(0);
   const activeRef = useRef<string | null>('draft');
@@ -288,38 +292,62 @@ export function useAskController(locale: AskRequest['locale']) {
     setHasError(false);
   }, [chats.length, question]);
   const deleteChat = useCallback(
-    (id: string) => {
-      if (request.current?.id === id) {
-        request.current.controller.abort();
-        request.current = null;
-        setRequestId(null);
-        setPendingRequest(null);
-      }
-      setChats((items) => items.filter((chat) => chat.id !== id));
-      setDrafts((items) => {
-        const next = { ...items };
-        delete next[id];
-        return next;
-      });
-      if (activeRef.current === id) {
-        activeRef.current = draftId;
-        setActiveId(draftId);
-        setHasError(false);
+    async (id: string) => {
+      if (request.current || deleting.current) return;
+      const chat = chats.find((item) => item.id === id);
+      if (!chat) return;
+      deleting.current = true;
+      setIsDeleting(true);
+      setDeleteError(false);
+      try {
+        await deleteConversations(
+          chat.conversationId ? [chat.conversationId] : []
+        );
+        setChats((items) => items.filter((chat) => chat.id !== id));
+        setDrafts((items) => {
+          const next = { ...items };
+          delete next[id];
+          return next;
+        });
+        if (activeRef.current === id) {
+          activeRef.current = draftId;
+          setActiveId(draftId);
+          setHasError(false);
+        }
+      } catch {
+        setDeleteError(true);
+      } finally {
+        deleting.current = false;
+        setIsDeleting(false);
       }
     },
-    [draftId]
+    [chats, draftId]
   );
-  const clearChats = useCallback(() => {
-    request.current?.controller.abort();
-    request.current = null;
-    setRequestId(null);
-    setPendingRequest(null);
-    setChats([]);
-    setDrafts({ draft: '' });
-    activeRef.current = draftId;
-    setActiveId(draftId);
-    setHasError(false);
-  }, [draftId]);
+  const clearChats = useCallback(async () => {
+    if (request.current || deleting.current) return;
+    deleting.current = true;
+    setIsDeleting(true);
+    setDeleteError(false);
+    try {
+      await deleteConversations([
+        ...new Set(
+          chats.flatMap((chat) =>
+            chat.conversationId ? [chat.conversationId] : []
+          )
+        ),
+      ]);
+      setChats([]);
+      setDrafts({ draft: '' });
+      activeRef.current = draftId;
+      setActiveId(draftId);
+      setHasError(false);
+    } catch {
+      setDeleteError(true);
+    } finally {
+      deleting.current = false;
+      setIsDeleting(false);
+    }
+  }, [chats, draftId]);
 
   const submit = useCallback(async () => {
     const targetId = activeRef.current;
@@ -327,6 +355,7 @@ export function useAskController(locale: AskRequest['locale']) {
     if (
       !trimmedQuestion ||
       Array.from(trimmedQuestion).length > MAX_QUESTION_LENGTH ||
+      deleting.current ||
       request.current ||
       Date.now() < retryUntil.current
     )
@@ -470,6 +499,8 @@ export function useAskController(locale: AskRequest['locale']) {
     activeId: selectedId,
     requestingChatId: requestId,
     hasError,
+    deleteError,
+    isDeleting,
     isLoading,
     isRequesting: requestId !== null,
     secondsLeft,
@@ -477,6 +508,7 @@ export function useAskController(locale: AskRequest['locale']) {
     canSubmit:
       Boolean(question.trim()) &&
       !requestId &&
+      !isDeleting &&
       !isRateLimited &&
       !hasReachedHistoryLimit(current) &&
       (Boolean(current) || chats.length < CHAT_LIMIT),

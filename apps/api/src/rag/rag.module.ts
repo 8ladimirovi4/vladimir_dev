@@ -10,10 +10,11 @@ import { LexicalSearchService } from './lexical-search.service';
 import { HybridMergeService } from './hybrid-merge.service';
 import { RerankService } from './rerank.service';
 import { ConversationService } from './conversation.service';
+import { ConversationController } from './conversation.controller';
 
 @Module({
   imports: [AiModule, QdrantModule],
-  controllers: [AskController, RagController],
+  controllers: [AskController, RagController, ConversationController],
   providers: [
     AskService,
     RagIndexService,

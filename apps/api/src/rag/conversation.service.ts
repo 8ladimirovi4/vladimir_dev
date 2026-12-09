@@ -15,6 +15,7 @@ type ConversationState = {
   lastUsedAt: number;
   pending: Promise<void>;
   queued: number;
+  deleted: boolean;
 };
 
 type TurnResult = {
@@ -98,6 +99,7 @@ export class ConversationService {
         lastUsedAt: Date.now(),
         pending: Promise.resolve(),
         queued: 0,
+        deleted: false,
       };
       this.conversations.set(id, state);
     }
@@ -112,6 +114,8 @@ export class ConversationService {
     const queuedState = state;
     const turn = queuedState.pending
       .then(async () => {
+        if (queuedState.deleted)
+          throw new HttpException('Conversation deleted', HttpStatus.GONE);
         signal.throwIfAborted();
         const current = queuedState.revision
           ? {
@@ -121,6 +125,8 @@ export class ConversationService {
           : undefined;
         const result = await work(current);
         signal.throwIfAborted();
+        if (queuedState.deleted)
+          throw new HttpException('Conversation deleted', HttpStatus.GONE);
         const { question, revision, usedHistory, ...response } = result;
         queuedState.revision = revision;
         const nextMessages: ConversationMessage[] = [
@@ -144,6 +150,17 @@ export class ConversationService {
       () => undefined,
     );
     return abortable(turn, signal);
+  }
+
+  deleteMany(ids: readonly string[]): void {
+    for (const id of ids) {
+      const state = this.conversations.get(id);
+      if (!state) continue; //no error if id not esist
+      state.deleted = true;
+      state.messages = [];
+      this.conversations.delete(id);
+      
+    }
   }
 
   private removeExpired(now: number): void {
