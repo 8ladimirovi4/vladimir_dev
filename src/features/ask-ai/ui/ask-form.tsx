@@ -75,7 +75,7 @@ export function AskForm({ locale, content }: AskFormProps) {
           <li key={chip.id}>
             <button
               type="button"
-              onClick={() => state.setQuestion(chip.label)}
+              onClick={() => state.setQuestion(chip.question)}
               className="px-4 py-2 rounded-full border border-border/70 text-sm text-muted-foreground transition-all duration-200 hover:border-violet-500/40 hover:bg-violet-500/10 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/30"
             >
               {chip.label}
@@ -89,6 +89,9 @@ export function AskForm({ locale, content }: AskFormProps) {
           className="mt-6 rounded-xl border border-border/70 bg-secondary/30 p-5"
           aria-live="polite"
         >
+          <p className="mb-2 text-sm text-muted-foreground">
+            {content.answerLabel}
+          </p>
           <p className="whitespace-pre-wrap">{state.answer.text}</p>
           {state.answer.citations.length > 0 && (
             <ul className="mt-4 flex flex-wrap gap-3">

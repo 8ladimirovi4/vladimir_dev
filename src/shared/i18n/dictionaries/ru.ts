@@ -7,7 +7,7 @@ const ru = {
     stack: 'Стек',
     projects: 'Проекты',
     engineering: 'Инженерия',
-    ask: 'Спросить',
+    ask: 'Спросить у ИИ',
     contact: 'Контакты',
     openMenu: 'Открыть меню',
     closeMenu: 'Закрыть меню',
@@ -148,12 +148,34 @@ const ru = {
     retryIn: 'Повторите через {seconds} сек.',
     error: 'Не удалось получить ответ. Попробуйте ещё раз.',
     tooLong: 'Вопрос должен содержать не более 500 символов.',
-    suggestionsLabel: 'Примеры вопросов',
+    suggestionsLabel: 'Темы для вопросов',
+    answerLabel: 'Ответ ИИ по материалам портфолио',
     chips: [
-      { id: 'rag', label: 'RAG в продакшне?' },
-      { id: 'websocket', label: 'WebSocket + React проекты' },
-      { id: 'lead', label: 'Опыт тимлида' },
-      { id: 'roles', label: 'Открыт к предложениям?' },
+      {
+        id: 'frontend',
+        label: 'Мои проекты на React и TypeScript',
+        question: 'Что вы разработали на React и TypeScript?',
+      },
+      {
+        id: 'lead',
+        label: 'Как я руководил frontend-командой',
+        question: 'Как вы руководили frontend-командой?',
+      },
+      {
+        id: 'impact',
+        label: 'Мои результаты в SCADA и CRM',
+        question: 'Каких результатов вы добились в SCADA и CRM?',
+      },
+      {
+        id: 'rag',
+        label: 'Что я сделал в Knowledge Hub',
+        question: 'Что вы реализовали в RAG-проекте Knowledge Hub?',
+      },
+      {
+        id: 'roles',
+        label: 'Какие роли я рассматриваю',
+        question: 'Какие роли вы сейчас рассматриваете?',
+      },
     ],
     footerNote:
       'Ответы только по публичному контенту портфолио. Не юридическая консультация. Для найма предпочтителен email.',

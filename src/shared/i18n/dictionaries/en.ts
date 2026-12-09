@@ -7,7 +7,7 @@ const en = {
     stack: 'Stack',
     projects: 'Projects',
     engineering: 'Engineering',
-    ask: 'Ask',
+    ask: 'Ask the AI',
     contact: 'Contact',
     openMenu: 'Open menu',
     closeMenu: 'Close menu',
@@ -148,12 +148,34 @@ const en = {
     retryIn: 'Try again in {seconds} sec.',
     error: 'Could not get an answer. Please try again.',
     tooLong: 'Your question must be no more than 500 characters.',
-    suggestionsLabel: 'Suggested questions',
+    suggestionsLabel: 'Suggested topics',
+    answerLabel: 'AI answer based on portfolio sources',
     chips: [
-      { id: 'rag', label: 'RAG production experience?' },
-      { id: 'websocket', label: 'WebSocket + React projects' },
-      { id: 'lead', label: 'Team lead scope' },
-      { id: 'roles', label: 'Open to new roles?' },
+      {
+        id: 'frontend',
+        label: 'My React and TypeScript projects',
+        question: 'What have you built with React and TypeScript?',
+      },
+      {
+        id: 'lead',
+        label: 'How I led my frontend team',
+        question: 'How did you lead your frontend team?',
+      },
+      {
+        id: 'impact',
+        label: 'My results in SCADA and CRM',
+        question: 'What results did you achieve in SCADA and CRM?',
+      },
+      {
+        id: 'rag',
+        label: 'What I built in Knowledge Hub',
+        question: 'What did you build in the Knowledge Hub RAG project?',
+      },
+      {
+        id: 'roles',
+        label: 'What roles I’m considering',
+        question: 'What roles are you considering?',
+      },
     ],
     footerNote:
       'Answers from public portfolio content only. Not legal advice. Prefer email for hiring decisions.',
