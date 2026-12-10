@@ -48,6 +48,7 @@ export function buildLlmsTxt(): string {
 - \`#stack\` — technical expertise cards
 - \`#projects\` — selected projects
 - \`#work\` — work experience
+- \`#ask\` — ask about my experience (portfolio Q&A)
 - \`#engineering\` — engineering philosophy
 
 ## Notes for agents

@@ -1,6 +1,7 @@
 /** @layer app / Page — app/[locale]/page.tsx */
 
 import { getDictionary, type Locale } from '@/shared/i18n';
+import { AskAi } from '@/widgets/ask-ai';
 import { Hero } from '@/widgets/hero';
 import { Philosophy } from '@/widgets/philosophy';
 import { Projects } from '@/widgets/projects';
@@ -22,6 +23,12 @@ export default async function Page({
       <TechnicalExpertise content={dictionary.expertise} />
       <Projects content={dictionary.projects} />
       <Work content={dictionary.work} />
+      <AskAi
+        content={dictionary.ask}
+        contactContent={dictionary.contactModal}
+        social={dictionary.footer.social}
+        locale={locale}
+      />
       <Philosophy content={dictionary.philosophy} />
     </main>
   );

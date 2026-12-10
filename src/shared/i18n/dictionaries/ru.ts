@@ -7,6 +7,7 @@ const ru = {
     stack: 'Стек',
     projects: 'Проекты',
     engineering: 'Инженерия',
+    ask: 'ИИ ассистент',
     contact: 'Контакты',
     openMenu: 'Открыть меню',
     closeMenu: 'Закрыть меню',
@@ -15,8 +16,8 @@ const ru = {
     title: 'Senior Frontend & AI Engineer',
     titleLine2: 'Продуктовые интерфейсы — и production AI-системы',
     subheadline:
-      '7+ лет в программировании с React и TypeScript. Архитектура frontend-систем, управление командой, сложные UI: real-time дашборды и CRM. За пределами UI собираю AI RAG API на NestJS с hybrid retrieval в векторных БД на основе LLM, semantic search и Q&A по базе знаний. Фокус — performance, качество кода и предсказуемая delivery.',
-    badge: '7+ лет · React · TypeScript · NestJS · RAG · Team Lead',
+      '7+ лет в программировании с React и TypeScript. Архитектура frontend-систем, управление командой, сложные UI: real-time дашборды и CRM. За пределами UI собираю AI RAG API на NestJS/Next.js с hybrid retrieval в векторных БД на основе LLM, semantic search и Q&A по базе знаний. Фокус — performance, качество кода и предсказуемая delivery.',
+    badge: '7+ лет · React · Next.js · TypeScript · NestJS · RAG · Team Lead',
     bullets: [
       'FSD-архитектура → +40% к скорости разработки UI-модулей',
       'Real-time интерфейсы (WebSocket) для mission-critical systems',
@@ -94,6 +95,11 @@ const ru = {
         description:
           'Team Lead в команде из 2 FE: Postman-style REST-клиент на Next.js 15 — auth, история запросов, переменные окружения, code snippets и i18n, плюс server-side forwarding для CORS. Production-shaped foundation на React/Next для коммерческих developer tools и внутренних API-консолей.',
       },
+      'vladimir-dev': {
+        title: 'Vladimir Dev — портфолио и AI-ассистент',
+        description:
+          'Создал двуязычное портфолио на Next.js со статической генерацией страниц EN/RU и FSD. Виджет вопросов подключён через Next.js BFF к NestJS RAG API. Он повторно ранжирует результаты поиска в Qdrant и PostgreSQL, использует Gemini для ответов со ссылками на источники и кеширует ответы. ESLint, Prettier и CI в GitHub Actions помогают поддерживать качество кода.',
+      },
     },
   },
   work: {
@@ -135,6 +141,67 @@ const ru = {
       { id: 'mentorship', label: 'Менторство' },
       { id: 'architecture', label: 'Масштабируемая архитектура' },
     ],
+  },
+  ask: {
+    title: 'Спросите об опыте',
+    badge: 'Live demo',
+    subtitle: 'Спросите о моей работе, проектах или техническом опыте.',
+    chatTitle: 'Ассистент портфолио',
+    onlineLabel: 'Готов ответить',
+    historyLabel: 'История переписки',
+    emptyTitle: 'Что вы хотите узнать?',
+    emptyDescription: 'Выберите тему или задайте вопрос о моём опыте.',
+    keyboardHint: 'Ctrl + Enter — отправить · Enter — новая строка',
+    openChatLabel: 'Открыть чат портфолио',
+    placeholder: 'Спросите о стеке, проектах или опыте...',
+    sendLabel: 'Отправить вопрос',
+    loading: 'Думаю',
+    newChatLabel: 'Новый чат',
+    deleteChatLabel: 'Удалить чат',
+    clearChatsLabel: 'Удалить все чаты',
+    deleteError: 'Не удалось удалить чат. Повторите попытку.',
+    chatLimitHint: 'Удалите чат, чтобы начать новый.',
+    historyLimitReached:
+      'Достигнут лимит истории ({messages} сообщений). Начните новый чат, чтобы продолжить.',
+    emptyChatLabel: 'Новый диалог',
+    chatListLabel: 'Сохранённые чаты',
+    discuss: 'Хотите обсудить? → Связаться',
+    rateLimited: 'Слишком много запросов.',
+    retryIn: 'Повторите через {seconds} сек.',
+    error: 'Не удалось получить ответ. Попробуйте ещё раз.',
+    tooLong: 'Вопрос должен содержать не более 500 символов.',
+    suggestionsLabel: 'Темы для вопросов',
+    answerLabel: 'Ответ ИИ по материалам портфолио',
+    chips: [
+      {
+        id: 'frontend',
+        label: 'Мои проекты на React и TypeScript',
+        question: 'Что вы разработали на React и TypeScript?',
+      },
+      {
+        id: 'lead',
+        label: 'Как я руководил frontend-командой',
+        question:
+          'Как вы руководили frontend-командой на проекте SCADA в НТЦ «Механотроника»?',
+      },
+      {
+        id: 'impact',
+        label: 'Мои результаты в SCADA и CRM',
+        question: 'Каких результатов вы добились в SCADA и CRM?',
+      },
+      {
+        id: 'rag',
+        label: 'Что я сделал в Knowledge Hub',
+        question: 'Что вы реализовали в RAG-проекте Knowledge Hub?',
+      },
+      {
+        id: 'roles',
+        label: 'Какие роли я рассматриваю',
+        question: 'Какие роли вы сейчас рассматриваете?',
+      },
+    ],
+    footerNote:
+      'Ответы только по публичному контенту портфолио. Не юридическая консультация. Для найма предпочтителен email.',
   },
   contactModal: {
     title: 'Связаться со мной',
