@@ -8,6 +8,7 @@ import { DocumentModule } from './document/document.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { RagModule } from './rag/rag.module';
 import { QdrantModule } from './rag/vector-store/qdrant.module';
+import { HealthController } from './health.controller';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { QdrantModule } from './rag/vector-store/qdrant.module';
     RagModule,
     QdrantModule,
   ],
+  controllers: [HealthController],
   providers: [
     {
       provide: APP_GUARD,
