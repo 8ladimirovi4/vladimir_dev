@@ -37,4 +37,14 @@ export const projects: readonly Project[] = [
       href: 'https://github.com/8ladimirovi4/rest-client-app/tree/develop',
     },
   },
+  {
+    id: 'vladimir-dev',
+    stacks: ['core', 'architecture', 'emerging', 'performance'],
+    accent: 'emerging',
+    tech: 'Next.js, React, TypeScript, Tailwind CSS, Radix UI, NestJS, Prisma, PostgreSQL, Qdrant, Gemini, Docker',
+    access: {
+      kind: 'external',
+      href: 'https://github.com/8ladimirovi4/vladimir_dev',
+    },
+  },
 ];

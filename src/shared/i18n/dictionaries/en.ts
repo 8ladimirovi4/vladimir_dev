@@ -16,8 +16,8 @@ const en = {
     title: 'Senior Frontend & AI Engineer',
     titleLine2: 'Product-grade interfaces — and production AI systems',
     subheadline:
-      '7+ years in programming with React & TypeScript. I architect frontend systems, lead teams, and ship complex UIs — real-time dashboards and CRM. Beyond the UI layer, I build AI RAG APIs on NestJS with hybrid retrieval over vector databases and LLMs — semantic search and knowledge-base Q&A. Focused on performance, code quality, and predictable delivery.',
-    badge: '7+ years · React · TypeScript · NestJS · RAG · Team Lead',
+      '7+ years in programming with React & TypeScript. I architect frontend systems, lead teams, and ship complex UIs — real-time dashboards and CRM. Beyond the UI layer, I build AI RAG APIs on NestJS/Next.js with hybrid retrieval over vector databases and LLMs — semantic search and knowledge-base Q&A. Focused on performance, code quality, and predictable delivery.',
+    badge: '7+ years · React · Next.js · TypeScript · NestJS · RAG · Team Lead',
     bullets: [
       'Architected FSD-based frontend → 40% faster UI module delivery',
       'Real-time dashboards (WebSocket) for mission-critical operations',
@@ -94,6 +94,11 @@ const en = {
         title: 'REST Client — Next.js API Workbench',
         description:
           'Led a 2-person team building a Postman-style REST client on Next.js 15 — auth, request history, env variables, code snippets, and i18n, with server-side request forwarding for CORS. Production-shaped React/Next foundation for commercial developer tools and internal API consoles.',
+      },
+      'vladimir-dev': {
+        title: 'Vladimir Dev — Portfolio & AI Assistant',
+        description:
+          'Built a bilingual, statically generated Next.js portfolio with FSD. The Ask widget connects through a Next.js BFF to a NestJS RAG API. It reranks results from Qdrant and PostgreSQL, uses Gemini to answer with sources, and caches responses. ESLint, Prettier, and GitHub Actions CI support code quality.',
       },
     },
   },

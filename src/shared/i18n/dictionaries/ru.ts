@@ -16,8 +16,8 @@ const ru = {
     title: 'Senior Frontend & AI Engineer',
     titleLine2: 'Продуктовые интерфейсы — и production AI-системы',
     subheadline:
-      '7+ лет в программировании с React и TypeScript. Архитектура frontend-систем, управление командой, сложные UI: real-time дашборды и CRM. За пределами UI собираю AI RAG API на NestJS с hybrid retrieval в векторных БД на основе LLM, semantic search и Q&A по базе знаний. Фокус — performance, качество кода и предсказуемая delivery.',
-    badge: '7+ лет · React · TypeScript · NestJS · RAG · Team Lead',
+      '7+ лет в программировании с React и TypeScript. Архитектура frontend-систем, управление командой, сложные UI: real-time дашборды и CRM. За пределами UI собираю AI RAG API на NestJS/Next.js с hybrid retrieval в векторных БД на основе LLM, semantic search и Q&A по базе знаний. Фокус — performance, качество кода и предсказуемая delivery.',
+    badge: '7+ лет · React · Next.js · TypeScript · NestJS · RAG · Team Lead',
     bullets: [
       'FSD-архитектура → +40% к скорости разработки UI-модулей',
       'Real-time интерфейсы (WebSocket) для mission-critical systems',
@@ -94,6 +94,11 @@ const ru = {
         title: 'REST Client — Next.js API Workbench',
         description:
           'Team Lead в команде из 2 FE: Postman-style REST-клиент на Next.js 15 — auth, история запросов, переменные окружения, code snippets и i18n, плюс server-side forwarding для CORS. Production-shaped foundation на React/Next для коммерческих developer tools и внутренних API-консолей.',
+      },
+      'vladimir-dev': {
+        title: 'Vladimir Dev — портфолио и AI-ассистент',
+        description:
+          'Создал двуязычное портфолио на Next.js со статической генерацией страниц EN/RU и FSD. Виджет вопросов подключён через Next.js BFF к NestJS RAG API. Он повторно ранжирует результаты поиска в Qdrant и PostgreSQL, использует Gemini для ответов со ссылками на источники и кеширует ответы. ESLint, Prettier и CI в GitHub Actions помогают поддерживать качество кода.',
       },
     },
   },
