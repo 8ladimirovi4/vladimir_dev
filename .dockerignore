@@ -11,7 +11,15 @@ logs/
 # Secrets and local env (must not ship in the image or build context)
 .env
 .env.*
-!.env.example
+*.env
+secrets/
+credentials*.json
+id_rsa*
+*.pem
+*.key
+*.pfx
+*.p12
+*.der
 
 # Next.js build artifacts (produced in Dockerfile)
 .next/
@@ -25,6 +33,9 @@ out/
 # Local / internal docs (not part of the runtime image)
 dev/
 development_docs
+
+# Separate build context (apps/api/Dockerfile, apps/api/.dockerignore) — not needed by the Next image
+apps/api
 
 # Docker / compose (not needed inside the image build context)
 Dockerfile*

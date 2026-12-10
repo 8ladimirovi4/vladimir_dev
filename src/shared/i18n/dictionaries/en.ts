@@ -7,6 +7,7 @@ const en = {
     stack: 'Stack',
     projects: 'Projects',
     engineering: 'Engineering',
+    ask: 'AI assistant',
     contact: 'Contact',
     openMenu: 'Open menu',
     closeMenu: 'Close menu',
@@ -15,8 +16,8 @@ const en = {
     title: 'Senior Frontend & AI Engineer',
     titleLine2: 'Product-grade interfaces — and production AI systems',
     subheadline:
-      '7+ years in programming with React & TypeScript. I architect frontend systems, lead teams, and ship complex UIs — real-time dashboards and CRM. Beyond the UI layer, I build AI RAG APIs on NestJS with hybrid retrieval over vector databases and LLMs — semantic search and knowledge-base Q&A. Focused on performance, code quality, and predictable delivery.',
-    badge: '7+ years · React · TypeScript · NestJS · RAG · Team Lead',
+      '7+ years in programming with React & TypeScript. I architect frontend systems, lead teams, and ship complex UIs — real-time dashboards and CRM. Beyond the UI layer, I build AI RAG APIs on NestJS/Next.js with hybrid retrieval over vector databases and LLMs — semantic search and knowledge-base Q&A. Focused on performance, code quality, and predictable delivery.',
+    badge: '7+ years · React · Next.js · TypeScript · NestJS · RAG · Team Lead',
     bullets: [
       'Architected FSD-based frontend → 40% faster UI module delivery',
       'Real-time dashboards (WebSocket) for mission-critical operations',
@@ -94,6 +95,11 @@ const en = {
         description:
           'Led a 2-person team building a Postman-style REST client on Next.js 15 — auth, request history, env variables, code snippets, and i18n, with server-side request forwarding for CORS. Production-shaped React/Next foundation for commercial developer tools and internal API consoles.',
       },
+      'vladimir-dev': {
+        title: 'Vladimir Dev — Portfolio & AI Assistant',
+        description:
+          'Built a bilingual, statically generated Next.js portfolio with FSD. The Ask widget connects through a Next.js BFF to a NestJS RAG API. It reranks results from Qdrant and PostgreSQL, uses Gemini to answer with sources, and caches responses. ESLint, Prettier, and GitHub Actions CI support code quality.',
+      },
     },
   },
   work: {
@@ -135,6 +141,68 @@ const en = {
       { id: 'mentorship', label: 'Mentorship' },
       { id: 'architecture', label: 'Scalable Architecture' },
     ],
+  },
+  ask: {
+    title: 'Ask about my experience',
+    badge: 'Live demo',
+    subtitle: 'Ask anything about my work, projects, or technical experience.',
+    chatTitle: 'Portfolio assistant',
+    onlineLabel: 'Ready to answer',
+    historyLabel: 'Conversation history',
+    emptyTitle: 'What would you like to know?',
+    emptyDescription:
+      'Choose a suggestion or write a question about my experience.',
+    keyboardHint: 'Press Ctrl + Enter to send · Enter for a new line',
+    openChatLabel: 'Open portfolio chat',
+    placeholder: 'Ask about my stack, projects, or experience...',
+    sendLabel: 'Send question',
+    loading: 'Thinking',
+    newChatLabel: 'New chat',
+    deleteChatLabel: 'Delete chat',
+    clearChatsLabel: 'Delete all chats',
+    deleteError: 'Could not delete the chat. Please try again.',
+    chatLimitHint: 'Delete a chat to start a new one.',
+    historyLimitReached:
+      'The conversation history limit ({messages} messages) has been reached. Start a new chat to continue.',
+    emptyChatLabel: 'New conversation',
+    chatListLabel: 'Saved chats',
+    discuss: 'Want to discuss? → Contact',
+    rateLimited: 'Too many requests.',
+    retryIn: 'Try again in {seconds} sec.',
+    error: 'Could not get an answer. Please try again.',
+    tooLong: 'Your question must be no more than 500 characters.',
+    suggestionsLabel: 'Suggested topics',
+    answerLabel: 'AI answer based on portfolio sources',
+    chips: [
+      {
+        id: 'frontend',
+        label: 'My React and TypeScript projects',
+        question: 'What have you built with React and TypeScript?',
+      },
+      {
+        id: 'lead',
+        label: 'How I led my frontend team',
+        question:
+          'How did you lead the SCADA frontend team at NTC Mechatronica?',
+      },
+      {
+        id: 'impact',
+        label: 'My results in SCADA and CRM',
+        question: 'What results did you achieve in SCADA and CRM?',
+      },
+      {
+        id: 'rag',
+        label: 'What I built in Knowledge Hub',
+        question: 'What did you build in the Knowledge Hub RAG project?',
+      },
+      {
+        id: 'roles',
+        label: 'What roles I’m considering',
+        question: 'What roles are you considering?',
+      },
+    ],
+    footerNote:
+      'Answers from public portfolio content only. Not legal advice. Prefer email for hiring decisions.',
   },
   contactModal: {
     title: 'Get in Touch',

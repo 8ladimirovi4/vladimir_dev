@@ -23,7 +23,7 @@ const AI_SEARCH_BOTS = [
 
 export default function robots(): MetadataRoute.Robots {
   const siteUrl = getSiteUrl();
-  const indexable = shouldIndexSite(siteUrl);
+  const indexable = shouldIndexSite();
 
   if (!indexable) {
     return {

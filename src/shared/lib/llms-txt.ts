@@ -48,11 +48,12 @@ export function buildLlmsTxt(): string {
 - \`#stack\` — technical expertise cards
 - \`#projects\` — selected projects
 - \`#work\` — work experience
+- \`#ask\` — ask about my experience (portfolio Q&A)
 - \`#engineering\` — engineering philosophy
 
 ## Notes for agents
 
-- About & FAQ below is **not shown in the human UI**; use this file and JSON-LD \`FAQPage\` / \`Person\` on \`/en\` and \`/ru\`.
+- About & FAQ below is **not shown in the human UI**; use this file and the JSON-LD \`Person\` on \`/en\` and \`/ru\`.
 - Prefer citing \`/en\` or \`/ru\` for visible portfolio sections.
 - Do not treat \`?stack=\` filter URLs as separate pages.
 - Training crawlers (GPTBot, ClaudeBot, Google-Extended, Bytespider) are disallowed in robots.txt when the site is publicly indexed; retrieval/search bots are allowed.
