@@ -20,6 +20,10 @@ type ModalProps = {
   footer?: ReactNode;
   /** Show top-right × button. Default: true */
   showCloseButton?: boolean;
+  /** Show the backdrop behind the panel. Default: true */
+  showOverlay?: boolean;
+  /** Restrict interaction and scrolling outside the dialog. Default: true */
+  modal?: boolean;
   /** Close when clicking outside the panel. Default: true */
   closeOnOutsideClick?: boolean;
   /** Close on Escape. Default: true */
@@ -55,21 +59,25 @@ export function Modal({
   children,
   footer,
   showCloseButton = true,
+  showOverlay = true,
+  modal = true,
   closeOnOutsideClick = true,
   closeOnEscape = true,
   className,
   contentClassName,
 }: ModalProps) {
-  useLockBodyScroll(open);
+  useLockBodyScroll(open && modal);
 
   return (
-    <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
+    <DialogPrimitive.Root open={open} onOpenChange={onOpenChange} modal={modal}>
       <DialogPrimitive.Portal>
-        <div
-          data-slot="modal-overlay"
-          aria-hidden
-          className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm animate-in fade-in-0"
-        />
+        {showOverlay && (
+          <div
+            data-slot="modal-overlay"
+            aria-hidden
+            className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm animate-in fade-in-0"
+          />
+        )}
         <DialogPrimitive.Content
           data-slot="modal-content"
           aria-describedby={undefined}

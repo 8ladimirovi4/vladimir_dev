@@ -13,7 +13,6 @@ type AskFormProps = {
   state: AskController;
   compact?: boolean;
   onContact: () => void;
-  onContactNavigate?: () => void;
 };
 
 export function AskForm({
@@ -21,7 +20,6 @@ export function AskForm({
   state,
   compact = false,
   onContact,
-  onContactNavigate,
 }: AskFormProps) {
   const transcriptRef = useRef<HTMLDivElement>(null);
 
@@ -39,7 +37,7 @@ export function AskForm({
       }
     >
       {!compact && (
-        <div className="col-span-2 flex h-16 shrink-0 items-center justify-between border-b border-border/60 px-4 sm:px-5">
+        <div className="col-span-full flex h-16 shrink-0 items-center justify-between border-b border-border/60 px-4 sm:px-5">
           <div className="flex min-w-0 items-center gap-3">
             <div className="flex size-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500/20 to-cyan-500/20 text-emerald-600 ring-1 ring-emerald-500/20 dark:text-emerald-400">
               <Bot className="size-4" aria-hidden />
@@ -131,8 +129,10 @@ export function AskForm({
                     <a
                       href="#contact"
                       onClick={(event) => {
-                        onContactNavigate?.();
-                        if (window.matchMedia('(min-width: 768px)').matches) {
+                        if (
+                          compact ||
+                          window.matchMedia('(min-width: 768px)').matches
+                        ) {
                           event.preventDefault();
                           onContact();
                         }

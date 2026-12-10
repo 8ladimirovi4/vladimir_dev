@@ -159,7 +159,6 @@ export class ConversationService {
       state.deleted = true;
       state.messages = [];
       this.conversations.delete(id);
-      
     }
   }
 
