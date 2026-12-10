@@ -15,7 +15,7 @@ export function buildLocaleMetadata(
   const description = dictionary.meta.description;
   const ogTitle = dictionary.meta.ogTitle ?? title;
   const ogDescription = dictionary.meta.ogDescription ?? description;
-  const indexable = shouldIndexSite(siteUrl);
+  const indexable = shouldIndexSite();
 
   const languageAlternates = Object.fromEntries(
     locales.map((loc) => [loc, `${siteUrl}/${loc}`])

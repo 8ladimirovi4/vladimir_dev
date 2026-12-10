@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   },
   description:
     'Senior Frontend & AI Engineer with 7+ years in programming: React, TypeScript, NestJS, RAG (Qdrant + Gemini), FSD architecture, real-time UI, team leadership.',
-  robots: shouldIndexSite(siteUrl)
+  robots: shouldIndexSite()
     ? { index: true, follow: true }
     : { index: false, follow: false },
 };

@@ -9,7 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const siteUrl = getSiteUrl();
 
   // Avoid publishing IP URLs to crawlers during the pre-domain phase
-  if (!shouldIndexSite(siteUrl)) {
+  if (!shouldIndexSite()) {
     return [];
   }
 
