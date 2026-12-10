@@ -15,7 +15,11 @@ export function buildLocaleMetadata(
   const description = dictionary.meta.description;
   const ogTitle = dictionary.meta.ogTitle ?? title;
   const ogDescription = dictionary.meta.ogDescription ?? description;
-  const indexable = shouldIndexSite(siteUrl);
+  const image = {
+    url: `${siteUrl}/opengraph-image`,
+    alt: `${siteConfig.name} — ${siteConfig.jobTitle}`,
+  };
+  const indexable = shouldIndexSite();
 
   const languageAlternates = Object.fromEntries(
     locales.map((loc) => [loc, `${siteUrl}/${loc}`])
@@ -42,11 +46,13 @@ export function buildLocaleMetadata(
       siteName: siteConfig.name,
       title: ogTitle,
       description: ogDescription,
+      images: [image],
     },
     twitter: {
       card: 'summary_large_image',
       title: ogTitle,
       description: ogDescription,
+      images: [image],
     },
     robots: indexable
       ? { index: true, follow: true }

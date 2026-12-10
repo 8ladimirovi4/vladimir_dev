@@ -15,7 +15,10 @@ export function resolveSiteUrl(): SiteUrlResolution {
   const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim();
   if (raw) {
     try {
-      return { url: new URL(raw).origin, fromEnv: true };
+      const parsed = new URL(raw);
+      if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+        return { url: parsed.origin, fromEnv: true };
+      }
     } catch {
       // fall through
     }
@@ -31,7 +34,6 @@ export function getSiteUrl(): string {
 export function isIpSiteUrl(siteUrl: string = getSiteUrl()): boolean {
   try {
     const { hostname } = new URL(siteUrl);
-    if (hostname === 'localhost' || hostname === '127.0.0.1') return false;
     if (/^\d{1,3}(?:\.\d{1,3}){3}$/.test(hostname)) return true;
     if (hostname.includes(':')) return true;
     return false;
@@ -48,15 +50,17 @@ export function isIpSiteUrl(siteUrl: string = getSiteUrl()): boolean {
  * 3. noindex on bare IP hosts (pre-domain phase)
  * 4. index in production on a real domain
  */
-export function shouldIndexSite(siteUrl?: string): boolean {
+export function shouldIndexSite(): boolean {
   const flag = process.env.NEXT_PUBLIC_SITE_INDEXING?.trim().toLowerCase();
   if (flag === 'true' || flag === '1') return true;
   if (flag === 'false' || flag === '0') return false;
 
-  const resolved = siteUrl ? { url: siteUrl, fromEnv: true } : resolveSiteUrl();
+  const resolved = resolveSiteUrl();
 
   if (!resolved.fromEnv) return false;
   if (process.env.NODE_ENV !== 'production') return false;
+  const hostname = new URL(resolved.url).hostname;
+  if (hostname === 'localhost' || hostname.endsWith('.localhost')) return false;
   if (isIpSiteUrl(resolved.url)) return false;
   return true;
 }
