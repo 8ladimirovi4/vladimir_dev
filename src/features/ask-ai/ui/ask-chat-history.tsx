@@ -95,6 +95,7 @@ export function AskChatHistory({
               <button
                 type="button"
                 aria-label={`${content.deleteChatLabel}: ${chat.title}`}
+                title={content.deleteChatLabel}
                 onClick={() => void state.deleteChat(chat.id)}
                 disabled={state.isRequesting || state.isDeleting}
                 className="mr-1 rounded p-1 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/50 disabled:opacity-40 disabled:cursor-not-allowed"

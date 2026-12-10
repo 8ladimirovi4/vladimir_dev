@@ -15,6 +15,14 @@ type AskFormProps = {
   onContact: () => void;
 };
 
+function renderAnswer(text: string) {
+  return text
+    .split(/(\*\*[^*\n]+\*\*)/g)
+    .map((part, index) =>
+      index % 2 === 1 ? <strong key={index}>{part.slice(2, -2)}</strong> : part
+    );
+}
+
 export function AskForm({
   content,
   state,
@@ -109,7 +117,9 @@ export function AskForm({
                     <Sparkles className="size-3.5" aria-hidden />
                   </div>
                   <div className="max-w-[92%] rounded-2xl rounded-tl-md border border-border/60 bg-secondary/50 px-4 py-3 text-sm leading-relaxed">
-                    <p className="whitespace-pre-wrap">{message.text}</p>
+                    <p className="whitespace-pre-wrap">
+                      {renderAnswer(message.text)}
+                    </p>
                     {message.citations.length > 0 && (
                       <ul className="mt-3 flex flex-wrap gap-1.5">
                         {message.citations.map((citation, index) => (
