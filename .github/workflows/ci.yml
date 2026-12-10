@@ -6,14 +6,45 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
+  changes:
+    name: Detect changes
+    runs-on: ${{ vars.CI_RUNNER_IMAGE || 'ubuntu-26.04' }}
+    outputs:
+      frontend: ${{ steps.filter.outputs.frontend }}
+      api: ${{ steps.filter.outputs.api }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            frontend:
+              - 'app/**'
+              - 'src/**'
+              - 'public/**'
+              - 'package*.json'
+              - '*config*'
+              - '*.ts'
+              - 'Dockerfile'
+              - '.dockerignore'
+              - 'docker-compose.yml'
+              - '.github/workflows/ci.yml'
+            api:
+              - 'apps/api/**'
+              - 'docker-compose.yml'
+              - '.github/workflows/ci.yml'
+
   lint:
     name: Lint
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
     runs-on: ${{ vars.CI_RUNNER_IMAGE || 'ubuntu-26.04' }}
     steps:
       - uses: actions/checkout@v4
@@ -29,6 +60,8 @@ jobs:
 
   build:
     name: Build
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
     runs-on: ${{ vars.CI_RUNNER_IMAGE || 'ubuntu-26.04' }}
     steps:
       - uses: actions/checkout@v4
@@ -47,6 +80,8 @@ jobs:
 
   docker-build:
     name: Docker build
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
     runs-on: ${{ vars.CI_RUNNER_IMAGE || 'ubuntu-26.04' }}
     steps:
       - uses: actions/checkout@v4
@@ -64,3 +99,38 @@ jobs:
             NEXT_PUBLIC_SITE_URL=http://127.0.0.1
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  api-build:
+    name: API build
+    needs: changes
+    if: needs.changes.outputs.api == 'true'
+    runs-on: ${{ vars.CI_RUNNER_IMAGE || 'ubuntu-26.04' }}
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/api/package-lock.json
+      - run: npm ci
+      - run: npm run db:generate
+      - run: npm run build
+
+  api-docker-build:
+    name: API Docker build
+    needs: changes
+    if: needs.changes.outputs.api == 'true'
+    runs-on: ${{ vars.CI_RUNNER_IMAGE || 'ubuntu-26.04' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: ./apps/api
+          file: ./apps/api/Dockerfile
+          push: false
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,mode=max,scope=api

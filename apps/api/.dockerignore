@@ -2,7 +2,16 @@
 node_modules
 
 # Secrets and local env (must not ship in the image or build context)
-.env
+.env*
+*.env
+secrets/
+credentials*.json
+id_rsa*
+*.pem
+*.key
+*.pfx
+*.p12
+*.der
 
 # Build artifacts (produced in Dockerfile)
 dist/
