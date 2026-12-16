@@ -17,6 +17,8 @@ concurrency:
 env:
   DOCKERHUB_REPO: ${{ vars.DOCKERHUB_REPO || 'vlleo/vladimir_dev' }}
   GHCR_REPO: ${{ vars.GHCR_REPO || format('ghcr.io/{0}', github.repository) }}
+  API_DOCKERHUB_REPO: ${{ vars.API_DOCKERHUB_REPO || 'vlleo/vladimir_dev-api' }}
+  API_GHCR_REPO: ${{ vars.API_GHCR_REPO || format('ghcr.io/{0}-api', github.repository) }}
 
 jobs:
   guard:
@@ -84,6 +86,30 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+      - name: API Docker metadata
+        id: api_meta
+        uses: docker/metadata-action@v5
+        with:
+          images: |
+            ${{ env.API_DOCKERHUB_REPO }}
+            ${{ env.API_GHCR_REPO }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern=v{{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=raw,value=latest
+
+      - name: Build and push API
+        uses: docker/build-push-action@v6
+        with:
+          context: ./apps/api
+          file: ./apps/api/Dockerfile
+          push: true
+          tags: ${{ steps.api_meta.outputs.tags }}
+          labels: ${{ steps.api_meta.outputs.labels }}
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,mode=max,scope=api
+
   deploy:
     name: Deploy to VPS
     needs: image
@@ -105,27 +131,24 @@ jobs:
         uses: appleboy/ssh-action@v1.2.0
         env:
           WEB_IMAGE: ${{ env.DOCKERHUB_REPO }}:${{ github.ref_name }}
+          API_IMAGE: ${{ env.API_DOCKERHUB_REPO }}:${{ github.ref_name }}
           NEXT_PUBLIC_SITE_URL: ${{ secrets.PROD_SITE_URL }}
           NGINX_HTTPS_PORT: ${{ vars.NGINX_HTTPS_PORT || '443' }}
         with:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.VPS_SSH_KEY }}
-          envs: WEB_IMAGE,NEXT_PUBLIC_SITE_URL,NGINX_HTTPS_PORT
+          envs: WEB_IMAGE,API_IMAGE,NEXT_PUBLIC_SITE_URL,NGINX_HTTPS_PORT
           script: |
             set -eu
             cd /opt/vladimir_dev
 
-            umask 077
-            cat > .env <<EOF
-            WEB_IMAGE=${WEB_IMAGE}
-            NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL}
-            NGINX_HTTPS_PORT=${NGINX_HTTPS_PORT}
-            EOF
+            test -f .env || { echo 'Missing persistent Compose environment file'; exit 1; }
+            test -f api.runtime.env || { echo 'Missing persistent API environment file'; exit 1; }
+            export WEB_IMAGE API_IMAGE NEXT_PUBLIC_SITE_URL NGINX_HTTPS_PORT
 
             docker compose pull
-            docker compose up -d
-            docker image prune -f
+            docker compose up -d --wait --wait-timeout 180
 
             curl -fsS --resolve "vlleo.com:${NGINX_HTTPS_PORT}:127.0.0.1" "https://vlleo.com:${NGINX_HTTPS_PORT}/" >/dev/null
             echo "Deploy health-check OK"

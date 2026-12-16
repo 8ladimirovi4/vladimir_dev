@@ -116,7 +116,7 @@ Images: **Docker Hub** (primary) + **GHCR** (mirror).
 docker pull vlleo/vladimir_dev:latest
 ```
 
-Compose defines `web`, PostgreSQL, Qdrant, nginx, and an optional certbot service. The NestJS API is not included in the Compose stack and must be run separately; the deployed frontend needs a reachable API for the assistant to work.
+Compose defines `web`, the NestJS API, PostgreSQL, Qdrant, nginx, and an optional certbot service. The API is reachable by the frontend on the internal network; PostgreSQL and Qdrant host ports bind to loopback.
 
 ## Database (PostgreSQL + Prisma)
 
@@ -124,24 +124,22 @@ The API uses **PostgreSQL** via **Prisma ORM**. The connection string is read fr
 
 ### npm scripts (`package.json`)
 
-
-| Script        | Command           | Purpose                                                                                                                                        |
-| ------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Script        | Command           | Purpose                                                                                                                                       |
+| ------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | **`db:seed`** | `npm run db:seed` | Runs`npx prisma db seed` — fills the database with initial data from `prisma/seed.ts` (requires applied migrations and valid `DATABASE_URL`). |
 
 ### Prisma CLI (run with `npx`)
 
 Run **`npx prisma …`** from `apps/api` (with the API environment configured — Prisma reads `DATABASE_URL` via `prisma.config.ts`). The API also provides npm scripts for client generation and migrations.
 
-
-| Command                     | When to use                                                                               |
-| --------------------------- | ----------------------------------------------------------------------------------------- |
+| Command                     | When to use                                                                              |
+| --------------------------- | ---------------------------------------------------------------------------------------- |
 | `npx prisma generate`       | After changing`prisma/schema.prisma` — regenerates the Prisma client (`@prisma/client`). |
-| `npx prisma migrate dev`    | **Development:** create and apply a new migration from schema changes.                    |
-| `npx prisma migrate deploy` | **CI/production:** apply existing migrations from `prisma/migrations/`.                   |
-| `npx prisma migrate reset`  | **Dev only:** drops the database, reapplies all migrations, runs seed (destructive).      |
+| `npx prisma migrate dev`    | **Development:** create and apply a new migration from schema changes.                   |
+| `npx prisma migrate deploy` | **CI/production:** apply existing migrations from `prisma/migrations/`.                  |
+| `npx prisma migrate reset`  | **Dev only:** drops the database, reapplies all migrations, runs seed (destructive).     |
 | `npx prisma db seed`        | Same as**`npm run db:seed`** — seed data.                                                |
-| `npx prisma studio`         | Open a browser UI to browse/edit tables.                                                  |
+| `npx prisma studio`         | Open a browser UI to browse/edit tables.                                                 |
 
 Typical local workflow: configure **`DATABASE_URL`** → apply migrations from `apps/api` → optionally run the seed → start the API.
 
@@ -184,7 +182,9 @@ With the release Compose configuration and environment variables in place, build
 docker compose up -d --build
 ```
 
-The repository's current Compose file must be updated to match this release configuration before running the full stack.
+The API reads its runtime settings from `api.runtime.env` in the Compose directory (or the file named by `API_ENV_FILE`). The Compose environment must also define `POSTGRES_USER`, `POSTGRES_PASSWORD`, and `POSTGRES_DB`. The API's `DATABASE_URL` must use `postgres:5432` and match those credentials. Keep the runtime files outside version control.
+
+For GitHub Actions deployment, provision the persistent Compose environment file and `api.runtime.env` on the VPS before releasing. The release workflow preserves these files and deploys frontend and API images with the same tag. API startup applies migrations and runs the administrator seed.
 
 ## Deploy on VPS
 
